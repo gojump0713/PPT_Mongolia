@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>일하는 방식의 대전환 — 틸론 VDI</title>
+<style>
+@font-face{font-family:"Paperlogy";src:local("Paperlogy Regular"),local("Paperlogy-4Regular"),url("assets/fonts/Paperlogy-4Regular.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Paperlogy";src:local("Paperlogy Medium"),local("Paperlogy-5Medium"),url("assets/fonts/Paperlogy-5Medium.woff2") format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Paperlogy";src:local("Paperlogy SemiBold"),local("Paperlogy-6SemiBold"),url("assets/fonts/Paperlogy-6SemiBold.woff2") format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Paperlogy";src:local("Paperlogy Bold"),local("Paperlogy-7Bold"),url("assets/fonts/Paperlogy-7Bold.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Paperlogy";src:local("Paperlogy ExtraBold"),local("Paperlogy-8ExtraBold"),url("assets/fonts/Paperlogy-8ExtraBold.woff2") format("woff2");font-weight:800;font-style:normal;font-display:swap}
+:root{--navy-900:#020E2B;--navy-800:#031A4D;--navy-700:#00316E;--blue-400:#4A98EA;--blue-200:#8FC1FF;--gold:#FFC83D;--white:#FFFFFF;--mn:#DCE8FA;--muted:#9FB3D6;--danger:#FF6B5E;--panel:rgba(3,26,77,0.72);--line:rgba(143,193,255,0.35);
+--font-ko:"Paperlogy","Malgun Gothic","맑은 고딕",sans-serif;--font-mn:"Segoe UI",Arial,Tahoma,sans-serif;--font-num:Bahnschrift,"Segoe UI","Malgun Gothic",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#020E2B;overflow:hidden}
+body{font-family:var(--font-ko);color:#fff;word-break:keep-all;-webkit-font-smoothing:antialiased;user-select:none}
+body.nocur,body.nocur *{cursor:none!important}
+:lang(mn),:lang(en){font-family:var(--font-mn)}
+.num{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-weight:700}
+p,h1,h2{margin:0}
+#stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%);overflow:hidden;background:#020E2B;text-shadow:0 2px 12px rgba(2,14,43,.6)}
+/* 배경 */
+#bg,.bgl,.bgl .poster,.bgl video,#scrim,#scrim i{position:absolute;left:0;top:0;width:100%;height:100%}
+.bgl{opacity:0;transition:opacity .9s ease;overflow:hidden;background:linear-gradient(180deg,#0A2A6B,#031A4D 45%,#020E2B)}
+.bgl.show{opacity:1}
+.bgl .poster{background-size:cover;background-position:center}
+.bgl.kb .poster{animation:kb 20s ease-in-out infinite alternate}
+@keyframes kb{from{transform:scale(1)}to{transform:scale(1.06)}}
+.bgl video{object-fit:cover;opacity:0;transition:opacity .8s ease;z-index:1}
+.bgl video.show{opacity:1}
+.bgl video.top{z-index:2}
+#bg{z-index:0}#scrim{z-index:1}.slide{z-index:2}
+#scrim i{opacity:0;transition:opacity .6s ease}
+#scrim .sn{background:linear-gradient(180deg,rgba(3,26,77,.78) 0%,rgba(3,26,77,.62) 45%,rgba(2,14,43,.86) 100%)}
+#scrim .sd{background:linear-gradient(180deg,rgba(3,26,77,.88) 0%,rgba(3,26,77,.78) 45%,rgba(2,14,43,.92) 100%)}
+#scrim .sl{background:linear-gradient(180deg,rgba(3,26,77,.62) 0%,rgba(3,26,77,.34) 45%,rgba(2,14,43,.80) 100%)}
+#scrim[data-s="n"] .sn,#scrim[data-s="d"] .sd,#scrim[data-s="l"] .sl{opacity:1}
+/* 장 */
+.slide{position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0;visibility:hidden;transition:opacity .25s ease,visibility 0s .25s}
+.slide.active{opacity:1;visibility:visible;transition:opacity .25s ease .2s,visibility 0s}
+.abs{position:absolute;left:calc(var(--x)*1%);top:calc(var(--y)*1%);width:calc(var(--w)*1%);height:calc(var(--h)*1%)}
+[data-at]{opacity:0;transform:translateY(16px);transition:opacity .6s ease,transform .6s ease}
+[data-at].on{opacity:1;transform:none}
+[data-at].fade{transform:none}
+[data-at].pop{transform:scale(.4)}
+[data-at].pop.on{transform:scale(1);transition:opacity .35s ease,transform .55s cubic-bezier(.3,1.7,.5,1)}
+svg.ov{position:absolute;left:0;top:0;width:1920px;height:1080px;pointer-events:none;overflow:visible}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s ease;fill:none}
+[data-at].draw{opacity:1;transform:none}
+.draw.on{stroke-dashoffset:0}
+.ic{stroke:#8FC1FF;stroke-width:3;fill:rgba(74,152,234,.15);stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+/* 공통 영역 */
+.hd{position:absolute;left:96px;top:59px;width:1498px}
+.hd .en{font-size:24px;font-weight:400;letter-spacing:.04em;color:var(--blue-200);line-height:32px}
+.hd .ko{font-size:56px;font-weight:700;line-height:66px;margin-top:2px}
+.hd .mn{font-size:34px;font-weight:700;color:var(--mn);line-height:44px;margin-top:2px}
+.logo{position:absolute;left:1655px;top:59px;width:169px;height:57px;background:#fff;border-radius:10px;padding:8px 12px;display:flex;align-items:center;justify-content:center}
+.logo img{width:145px;display:block}
+.gov{position:absolute;left:96px;top:794px;width:1728px;height:216px;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--blue-400);border-radius:16px;padding:20px 36px;display:flex;flex-direction:column;justify-content:center}
+.gov .ko{font-size:36px;font-weight:700;line-height:49px}
+.gov .mn{font-size:30px;font-weight:700;line-height:40px;color:var(--mn);margin-top:6px}
+.gov.s1 .ko{font-size:34px;line-height:45px}.gov.s1 .mn{font-size:28px;line-height:37px}
+.gov[data-at]{transition:opacity .7s ease,transform .7s ease}
+.gov.on{animation:govf 1.2s ease .3s 1}
+@keyframes govf{0%,100%{border-color:var(--line);box-shadow:none}40%{border-color:#8FC1FF;box-shadow:0 0 28px rgba(143,193,255,.55)}}
+.gov.on{border-left-color:var(--blue-400)}
+.foot{position:absolute;left:96px;top:1024px;width:1344px;font-size:20px;color:var(--muted);line-height:30px}
+#pg{position:absolute;right:96px;top:1024px;font-size:22px;color:var(--muted);line-height:30px;z-index:5}
+#hint{position:absolute;right:230px;top:1027px;font-size:15px;color:var(--muted);opacity:.38;line-height:26px;z-index:5;letter-spacing:.02em}
+#bar{position:absolute;left:0;bottom:0;width:100%;height:6px;background:rgba(255,255,255,.15);z-index:5}
+#bar i{display:block;height:100%;width:0;background:var(--blue-400);transition:width .5s ease}
+/* 본문 항목 */
+.items{display:flex;flex-direction:column;justify-content:center;gap:26px}
+.it{position:relative;padding-left:30px}
+.it::before{content:"";position:absolute;left:0;top:18px;width:10px;height:10px;border-radius:50%;background:var(--blue-400)}
+.it.nodot{padding-left:0}.it.nodot::before{display:none}
+.it .ko{font-size:34px;line-height:46px;font-weight:400}
+.it .mn{font-size:30px;line-height:39px;color:var(--mn);margin-top:6px}
+.f1.items{gap:18px}
+.f2 .it .mn{font-size:28px;line-height:36px}
+.f3 .it .ko{font-size:32px;line-height:43px}
+.sm .it .ko,.it.sm .ko{font-size:32px;line-height:43px}
+.sm .it .mn,.it.sm .mn{font-size:28px;line-height:36px}
+.f2.sm .it .mn,.f2 .it.sm .mn{font-size:26px;line-height:33px}
+.f3.sm .it .mn,.f3 .it.sm .mn{font-size:24px;line-height:31px}
+.f3.sm .it .ko,.f3 .it.sm .ko{font-size:30px;line-height:40px}
+.lbl{text-align:center}
+.lbl .ko{font-size:26px;font-weight:700;line-height:34px}
+.lbl .mn{font-size:22px;font-weight:700;line-height:29px;color:var(--mn)}
+.desc{color:var(--muted);font-size:26px;line-height:33px}
+.desc .mn{color:var(--muted);margin-top:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px}
+.imgc{border:2px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 12px 40px rgba(2,14,43,.5);background:var(--panel);position:absolute}
+.imgc>svg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.imgc>img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover}
+.imgc.round{border-radius:50%;border-color:var(--blue-400)}
+.chip{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;font-weight:700}
+/* S01 */
+.c{text-align:center}
+.t1{font-size:148px;font-weight:700;line-height:164px;letter-spacing:.08em;white-space:nowrap}
+.t1[data-at]{transition:opacity 1.2s ease,transform 1.2s ease,letter-spacing 1.2s ease}
+.t1.on{letter-spacing:0}
+.t2{font-size:60px;font-weight:700;color:var(--mn);line-height:70px}
+.t3{font-size:32px;color:var(--blue-200);letter-spacing:.04em;line-height:43px}
+.rule{background:var(--blue-400)}
+.g1{font-size:40px;font-weight:700;line-height:54px}
+.g2{font-size:32px;font-weight:700;color:var(--mn);line-height:43px}
+.tri{display:flex}
+.tri>div{flex:1;text-align:center;border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:center}
+.tri>div:first-child{border-left:0}
+.tri .ko{font-size:32px;line-height:44px}.tri .mn{font-size:28px;line-height:38px;color:var(--mn)}
+.biglogo{background:#fff;border-radius:14px;display:flex;align-items:center;justify-content:center}
+.biglogo img{width:225px;display:block}
+/* S02 */
+.qb{position:absolute;left:60px;top:346px;width:1800px;text-align:center;transition:transform .9s ease;transform-origin:50% 0}
+.up .qb{transform:translateY(-112px) scale(.76)}
+.qb .chip{font-size:28px;background:var(--gold);color:var(--navy-800);padding:6px 20px;text-shadow:none;line-height:38px}
+.qb .qk{font-size:68px;font-weight:700;line-height:92px;margin-top:18px;white-space:nowrap}
+.qb .qm{font-size:44px;font-weight:700;line-height:58px;color:var(--mn);margin-top:10px;white-space:nowrap}
+.ch{opacity:0;transition:opacity .18s linear}
+.on .ch{opacity:1}
+[data-at].notr{transition:none;transform:none}
+.c2{padding:28px;display:flex;align-items:center;gap:24px}
+.c2 svg{flex:0 0 72px;width:72px;height:72px}
+/* S03 */
+.pcm,.pct{position:absolute;transition:transform 1.4s ease,opacity 1s ease}
+.mv .pct{transform:translate(-498px,-6px) scale(.6);opacity:.95}
+.mv .pcm{opacity:0}
+.flow{stroke:var(--gold);stroke-width:5;stroke-dasharray:12 9;fill:none}
+.active .flow{animation:flow 1.2s linear infinite}
+@keyframes flow{from{stroke-dashoffset:21}to{stroke-dashoffset:0}}
+.badge{position:absolute;width:60px;height:60px;border-radius:50%;background:var(--navy-700);border:2px solid var(--blue-400);display:flex;align-items:center;justify-content:center}
+/* S04 */
+.pc2{position:absolute;transition:transform 1s ease,opacity 1s ease}
+.merge .pc2.a{transform:translateX(70px);opacity:.3}
+.merge .pc2.b{transform:translateX(-70px);opacity:.3}
+.big{color:var(--gold);line-height:1}
+/* S05 */
+.drop[data-at]{transform:translateY(-360px)}
+.drop.on{transform:rotate(-6deg);transition:opacity .25s ease,transform .8s cubic-bezier(.3,1.55,.55,1)}
+.zero[data-at]{transform:scale(.3)}
+.zero.on{transform:scale(1);transition:opacity .4s ease,transform .7s cubic-bezier(.3,1.5,.5,1)}
+.vband{display:flex;align-items:center;gap:16px;padding:0 22px;border-radius:16px;background:var(--panel)}
+.vband.on .dc{animation:blink .6s ease .3s 2}
+@keyframes blink{50%{filter:drop-shadow(0 0 10px #8FC1FF) brightness(1.8)}}
+/* S06 */
+.gb{position:absolute;width:52px;height:52px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center}
+.noimg .imgc.round img{display:none}
+/* S07 */
+.ai{position:absolute;left:634px;top:302px;width:110px;height:110px;border-radius:50%;border:3px solid var(--blue-200);background:rgba(3,26,77,.8);display:flex;align-items:center;justify-content:center;font-size:40px;transition:transform 1.2s ease,opacity .6s ease,box-shadow 1.2s ease}
+.in .ai{transform:translate(-392px,42px);box-shadow:0 0 30px rgba(143,193,255,.6)}
+.red{stroke:var(--danger);stroke-width:4;stroke-dasharray:.04 .03}
+.in .red,.in .redh{opacity:0!important;transition:opacity .5s ease}
+.old{transition:opacity .6s ease}
+.strike .old{opacity:.45;text-decoration:line-through}
+/* S08 */
+.gq{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:0;transition:gap .8s ease}
+.gq i{border:3px solid var(--blue-200);background:rgba(74,152,234,.22);border-radius:8px;transition:border-radius .8s ease}
+.split .gq{gap:16px}
+.barw{border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.barw i{position:absolute;left:0;top:0;height:100%;background:var(--blue-400);transition:width 1.8s ease}
+.barw .f2{opacity:.5;width:15%}.barw .f1{width:10%}
+.fill .barw .f1{width:80%}.fill .barw .f2{width:90%}
+.barw b{position:absolute;top:0;width:2px;height:100%;background:rgba(255,255,255,.85)}
+.active.spin .cube{animation:spin 6s linear infinite;transform-origin:50% 50%;transform-box:fill-box}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* S09 */
+.pill{position:absolute;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 28px;display:flex;flex-direction:column;justify-content:center}
+.pill .ko{font-size:24px;font-weight:700;line-height:30px}.pill .mn{font-size:22px;line-height:28px;color:var(--mn)}
+/* S10 */
+.cell{position:absolute;top:227px;width:550px;height:562px;padding:24px 28px;opacity:.35;transition:opacity .6s ease,border-color .6s ease,box-shadow .6s ease;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+.k1 .cl1,.k2 .cl2,.k3 .cl3{opacity:1;border-color:var(--blue-400);box-shadow:inset 0 0 0 1px var(--blue-400)}
+.k1:not(.k2) .cl2,.k1:not(.k2) .cl3{opacity:.08}
+.band{position:absolute;left:685px;top:560px;width:1139px;height:229px;border-radius:20px;padding:22px 32px;background:linear-gradient(180deg,rgba(2,14,43,.25),rgba(2,14,43,.72));opacity:0;transition:opacity .5s ease;display:flex;flex-direction:column;justify-content:center;gap:16px}
+.k1 .band{opacity:1}.k2 .band{opacity:0}
+.band .hk{font-size:34px;font-weight:700;line-height:44px}.band .hm{font-size:26px;font-weight:700;color:var(--mn);line-height:34px}
+.w3{display:flex;gap:20px}
+.w3 div[data-at]{opacity:1;transform:none;flex:1;border:1px solid var(--line);border-radius:999px;padding:8px 10px;text-align:center;transition:all .5s ease}
+.w3 div p{opacity:.4;transition:opacity .5s ease}
+.w3 .ko{font-size:30px;font-weight:700;line-height:38px}.w3 .mn{font-size:22px;line-height:28px;color:var(--mn)}
+.w3 div.on{background:var(--panel);border-color:var(--blue-400);box-shadow:inset 0 0 0 1px var(--blue-400)}
+.w3 div.on p{opacity:1}
+/* S11 */
+.row{position:absolute;left:499px;width:1325px;display:flex;align-items:center;gap:20px;border-top:1px solid var(--line)}
+.row.first{border-top:0}
+.row .nc{flex:0 0 392px;padding-left:28px}
+.row .tc{flex:1}
+.nl{display:flex;align-items:center;gap:12px}
+.nl small{display:block;font-size:22px;font-weight:700;line-height:26px}
+.nl small.mn{font-size:22px;font-weight:400;color:var(--mn);line-height:26px}
+.cert{display:inline-block;font-size:20px;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:4px 14px;margin:0 6px 8px 0;line-height:28px}
+.cert[data-at]{opacity:.4;transform:none}
+.cert.on{opacity:1;border-color:var(--blue-400)}
+.cert.on::before{content:"\2713\00a0";color:var(--blue-200);font-family:"Segoe UI Symbol","Segoe UI",sans-serif}
+/* S12 */
+.one12 .it .ko{font-size:40px;line-height:54px}.one12 .it .mn{font-size:34px;line-height:44px;margin-top:8px}.one12 .it::before{top:22px}
+.main12{position:absolute;left:0;top:0;width:100%;height:100%;transition:opacity .8s ease,filter .8s ease}
+.step{position:absolute;top:570px;width:461px;height:150px;border-radius:16px;padding:0 20px;display:flex;align-items:center;gap:16px}
+.step .no{flex:0 0 56px;height:56px;border-radius:50%;border:2px solid var(--blue-400);display:flex;align-items:center;justify-content:center;font-size:30px}
+.step .ko{font-size:34px;font-weight:700;line-height:44px}.step .mn{font-size:28px;line-height:35px;color:var(--mn)}
+.ty{position:absolute;left:96px;top:730px;width:1728px;height:56px;border-radius:14px;background:var(--panel);border:1px solid var(--line);opacity:0;transform:translateY(10px);transition:opacity 1s ease,transform 1s ease;display:flex;align-items:center;justify-content:center;gap:44px;white-space:nowrap}
+.thanks .ty{opacity:1;transform:none}
+/* S08·S11·S12·S13 (15장 개편) */
+.n8c{position:absolute;top:232px;width:584px;height:192px;padding:14px 24px;display:flex;flex-direction:column;justify-content:center;border-color:var(--blue-400)}
+.n8c .ko{font-size:26px;font-weight:700;line-height:34px;text-wrap:balance}.n8c .mn{font-size:22px;line-height:27px;color:var(--mn);margin-top:4px}
+.n8f{position:absolute;left:640px;top:432px;width:1184px;height:62px;border-radius:14px;background:rgba(74,152,234,.28);border:2px solid var(--blue-400);display:flex;align-items:center;justify-content:center;gap:28px;white-space:nowrap}
+.n8f .ko{font-size:28px;font-weight:700;line-height:36px}.n8f .mn{font-size:22px;font-weight:700;line-height:30px;color:var(--mn)}
+.n8b{position:absolute;left:640px;top:504px;width:1184px;height:280px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.n8b .it .ko{font-size:30px;line-height:38px}.n8b .it .mn{font-size:24px;line-height:29px;margin-top:2px}.n8b .it::before{top:14px}
+.n11l{position:absolute;left:96px;top:232px;width:900px}
+.n11l .hk{font-size:34px;font-weight:700;line-height:44px}.n11l .hm{font-size:26px;font-weight:700;color:var(--mn);line-height:34px}
+.n11n{position:absolute;left:1060px;top:226px;width:764px;display:flex;gap:30px}
+.n11n>div{flex:1}.n11n>div:first-child{flex:1.3}
+.n11s{position:absolute;left:1060px;top:424px;width:764px;font-size:22px;line-height:28px;color:var(--mn)}
+.n11w{position:absolute;left:96px;top:548px;width:1728px;height:232px;display:flex;gap:21px}
+.n11w>div[data-at]{flex:1;border-radius:20px;border:1px solid var(--line);background:rgba(2,14,43,.72);padding:14px 26px;display:flex;flex-direction:column;justify-content:center}
+.n11w>div.on{border-color:var(--blue-400);box-shadow:inset 0 0 0 1px var(--blue-400)}
+.n11w .wk{font-size:40px;font-weight:700;line-height:50px;color:var(--gold)}.n11w .wk span{font-size:26px;color:var(--mn);margin-left:10px}
+.n11w .ko{font-size:30px;line-height:38px;margin-top:4px}.n11w .mn{font-size:24px;line-height:30px;color:var(--mn);margin-top:2px}
+.n12c{position:absolute;top:330px;width:562px;height:292px;padding:16px 26px;display:flex;flex-direction:column;justify-content:center}
+.n12c .ko{font-size:30px;font-weight:700;line-height:38px}.n12c .mn{font-size:24px;line-height:29px;color:var(--mn);margin-top:6px}
+.n12e{position:absolute;left:96px;top:634px;width:1728px;height:148px;border-radius:20px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;padding:0 30px;gap:30px}
+.n12e>div{flex:1;display:flex;align-items:center;gap:22px}
+.n12e .tx{font-size:26px;line-height:32px;font-weight:700}.n12e .tx .mn{font-size:22px;line-height:26px;font-weight:400;color:var(--mn);margin-top:2px}
+.n13c{position:absolute;top:430px;width:542px;height:212px;padding:16px 26px;display:flex;flex-direction:column;justify-content:center}
+.n13c .ko{font-size:30px;font-weight:700;line-height:38px}.n13c .mn{font-size:24px;line-height:29px;color:var(--mn);margin-top:6px}
+.n13g{position:absolute;left:96px;top:660px;width:1728px;height:118px;border-radius:16px;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--gold);padding:0 30px;display:flex;flex-direction:column;justify-content:center}
+.n13g p{font-size:28px;line-height:36px}.n13g p[lang]{font-size:24px;line-height:30px;color:var(--mn)}
+/* 오버레이 */
+#toc{position:absolute;left:0;top:0;width:100%;height:100%;background:rgba(2,14,43,.94);z-index:20;display:none;padding:60px 96px;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr);gap:20px}
+#toc.open{display:grid}
+.tc1{background:var(--navy-700);border:2px solid transparent;border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.tc1.sel{border-color:var(--blue-200)}
+.tc1.cur{border-color:var(--gold)}
+.tc1 .th{height:120px;background-size:cover;background-position:center;position:relative}
+.tc1 .th b{position:absolute;left:10px;top:8px;font-size:24px;background:rgba(2,14,43,.75);padding:0 10px;border-radius:8px;line-height:34px}
+.tc1 .tx{padding:10px 14px;flex:1;display:flex;flex-direction:column;justify-content:center}
+.tc1 .ko{font-size:22px;font-weight:700;line-height:28px}
+.tc1 .mn{font-size:17px;line-height:21px;color:var(--mn);margin-top:4px}
+#gloss{position:absolute;left:15%;top:50%;width:70%;transform:translateY(-50%);background:var(--navy-800);border:1px solid var(--line);border-radius:20px;padding:40px 48px;z-index:21;display:none;box-shadow:0 20px 80px rgba(0,0,0,.6)}
+#gloss.open{display:block}
+#gloss .ko{font-size:34px;line-height:46px}#gloss .mn{font-size:30px;line-height:39px;color:var(--mn);margin:6px 0 24px}
+#notes{position:absolute;left:0;bottom:0;width:100%;height:30%;background:rgba(2,14,43,.95);border-top:2px solid var(--blue-400);z-index:19;display:none;padding:24px 96px;font-size:26px;line-height:40px;overflow:auto;text-shadow:none}
+#notes.open{display:block}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#4A98EA"/></marker>
+<marker id="ahr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#FF6B5E"/></marker>
+<symbol id="i-vault" viewBox="0 0 64 64"><rect x="6" y="6" width="52" height="50" rx="6"/><circle cx="32" cy="31" r="15"/><circle cx="32" cy="31" r="4"/><path d="M32 16v9M32 37v9M17 31h9M38 31h9M14 56v4M50 56v4"/></symbol>
+<symbol id="i-laptop" viewBox="0 0 64 64"><rect x="11" y="12" width="42" height="30" rx="3"/><path d="M4 47h56l-4 6H8z"/></symbol>
+<symbol id="i-mon" viewBox="0 0 64 64"><rect x="5" y="8" width="54" height="38" rx="3"/><path d="M32 46v9M20 56h24"/></symbol>
+<symbol id="i-tower" viewBox="0 0 32 64"><rect x="3" y="3" width="26" height="58" rx="3"/><path d="M9 13h14M9 20h14"/><circle cx="16" cy="46" r="3"/></symbol>
+<symbol id="i-doc" viewBox="0 0 64 64"><path d="M14 6h26l12 12v40H14z"/><path d="M40 6v12h12M22 30h20M22 39h20M22 48h14"/></symbol>
+<symbol id="i-lock" viewBox="0 0 64 64"><rect x="12" y="28" width="40" height="28" rx="5"/><path d="M20 28v-8a12 12 0 0 1 24 0v8M32 39v8"/></symbol>
+<symbol id="i-win" viewBox="0 0 64 64"><rect x="8" y="12" width="48" height="40" rx="4"/><path d="M8 24h48M15 18h2M23 18h2"/></symbol>
+<symbol id="i-pin" viewBox="0 0 64 64"><path d="M32 58S12 38 12 24a20 20 0 0 1 40 0c0 14-20 34-20 34z"/><circle cx="32" cy="24" r="7"/></symbol>
+<symbol id="i-home" viewBox="0 0 64 64"><path d="M8 30L32 9l24 21M14 26v29h36V26M26 55V39h12v16"/></symbol>
+<symbol id="i-warn" viewBox="0 0 64 64"><path d="M32 8L59 55H5z"/><path d="M32 26v15M32 47v2"/></symbol>
+<symbol id="i-shake" viewBox="0 0 64 64"><path d="M3 22h11l10-5 8 4 8-4 10 5h11M14 22v20M50 22v20M14 42l14 10 4-3M50 42l-10 8M24 30l8 6 10-8M32 49l5 3M27 45l6 4"/></symbol>
+<symbol id="i-cube" viewBox="0 0 64 64"><path d="M32 6l22 13v26L32 58 10 45V19z"/><path d="M10 19l22 13 22-13M32 32v26"/></symbol>
+</defs>
+</svg>
+
+<div id="stage">
+<div id="bg">
+  <div class="bgl" id="bg0"><div class="poster"></div><video muted loop playsinline preload="auto"></video><video muted loop playsinline preload="auto"></video></div>
+  <div class="bgl" id="bg1"><div class="poster"></div><video muted loop playsinline preload="auto"></video><video muted loop playsinline preload="auto"></video></div>
+</div>
+<div id="scrim" data-s="n"><i class="sn"></i><i class="sd"></i><i class="sl"></i></div>
+
+<!-- S01 -->
+<section class="slide" data-n="1">
+  <div style="position:absolute;left:8%;top:0;width:84%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center">
+    <h1 class="c t1" data-at="1">일하는 방식의 대전환</h1>
+    <div lang="mn" class="c t2" style="margin-top:30px" data-at="2">Ажиллах арга барилын их шилжилт</div>
+    <div lang="en" class="c t3" style="margin-top:22px" data-at="2.8">The Great Shift in How We Work</div>
+  </div>
+</section>
+
+<!-- S02 -->
+<section class="slide" data-n="2">
+  <div class="imgc fade" style="left:96px;top:270px;width:374px;height:281px" data-at="2">
+    <svg class="ic" width="190" height="190"><use href="#i-vault"/></svg>
+    <img src="assets/images/s03_vault.jpg" alt="" onerror="imgFail(this)">
+  </div>
+  <div class="abs lbl" style="--x:5;--y:52.5;--w:19.5;--h:7" data-at="2"><p class="ko">전산센터 (금고)</p><p class="mn" lang="mn">Дата төв (сейф)</p></div>
+  <div class="fade" data-at="0">
+    <svg class="ic pcm" style="left:590px;top:312px" width="150" height="150"><use href="#i-mon"/></svg>
+    <svg class="ic pct" style="left:752px;top:322px" width="70" height="140"><use href="#i-tower"/></svg>
+  </div>
+  <svg class="ic fade" style="position:absolute;left:606px;top:316px" width="190" height="190" data-at="3"><use href="#i-laptop"/></svg>
+  <div class="abs lbl" style="--x:30;--y:52.5;--w:13;--h:7" data-at="3"><p class="ko">직원</p><p class="mn" lang="mn">Ажилтан</p></div>
+  <div class="badge pop" style="left:438px;top:242px" data-at="4"><svg class="ic" width="34" height="34"><use href="#i-lock"/></svg></div>
+  <svg class="ov fade" data-at="4.6"><path class="flow" d="M474 420H600"/></svg>
+  <div class="abs lbl" style="--x:24.2;--y:30.5;--w:7.4;--h:6" data-at="4.6"><p class="ko" style="color:var(--gold)">화면</p><p class="mn" lang="mn" style="color:var(--gold)">дэлгэц</p></div>
+  <div class="abs items fit" style="--x:46;--y:21.5;--w:49;--h:50" data-items="6,7.2,8.4"></div>
+</section>
+
+<!-- S03 -->
+<section class="slide" data-n="3">
+  <div class="fade" data-at="0">
+    <svg class="ic pc2 a" style="left:118px;top:238px" width="130" height="130"><use href="#i-mon"/></svg>
+    <svg class="ic pc2 b" style="left:268px;top:238px" width="130" height="130"><use href="#i-mon"/></svg>
+  </div>
+  <svg class="ov fade" data-at="2"><path d="M430 300H520" stroke="#4A98EA" stroke-width="4" fill="none" marker-end="url(#ah)"/></svg>
+  <svg class="ic fade" style="position:absolute;left:560px;top:226px" width="150" height="130" data-at="2"><use href="#i-laptop"/></svg>
+  <div class="fade" style="position:absolute;left:525px;top:352px;width:220px;text-align:center" data-at="2"><span class="chip" style="font-size:24px;border:2px solid var(--blue-400);padding:2px 18px;line-height:34px">온북(On-book)</span></div>
+  <div class="num big" style="position:absolute;left:96px;top:398px;font-size:200px;line-height:184px"><span data-at="4" class="fade" data-count-to="90" data-count-dur="2.2">0</span><span data-at="4" class="fade">%</span></div>
+  <div class="desc" style="position:absolute;left:96px;top:590px;width:730px" data-at="4"><p>2027년까지 온북으로 바꾸려는 공무원 업무용 PC 비율 (2023년 6월 보도 기준)</p><p class="mn" lang="mn">2027 он гэхэд Онбүкээр солих төрийн албан хаагчдын ажлын компьютерийн хувь (2023 оны 6 дугаар сарын мэдээгээр)</p></div>
+  <div class="abs items fit" style="--x:46;--y:21.5;--w:49;--h:50" data-items="4,2.4,7"></div>
+</section>
+
+<!-- S04 -->
+<section class="slide" data-n="4">
+  <div class="fade" style="position:absolute;left:96px;top:232px;width:780px;color:var(--blue-200)" data-at="0"><p style="font-size:26px;line-height:34px">재판 기록이 담긴 노트북을 잃어버리면 어떻게 됩니까?</p><p lang="mn" style="font-size:22px;line-height:28px;text-wrap:balance">Шүүхийн хэргийн материалтай зөөврийн компьютерээ гээвэл юу болох вэ?</p></div>
+  <div class="imgc drop" style="left:104px;top:362px;width:306px;height:230px" data-at="2">
+    <svg class="ic" width="170" height="170"><use href="#i-laptop"/></svg>
+    <img src="assets/images/s05_empty_laptop.jpg" alt="" onerror="imgFail(this)">
+  </div>
+  <div class="num big zero c" style="position:absolute;left:461px;top:318px;width:365px;font-size:240px;line-height:200px" data-at="4">0</div>
+  <div class="desc" style="position:absolute;left:461px;top:520px;width:365px" data-at="4"><p>PC에 저장되는 자료 (로컬 저장 금지 정책을 적용한 경우)</p><p class="mn" lang="mn">Компьютерт хадгалагдах мэдээлэл</p></div>
+  <div class="vband" style="position:absolute;left:96px;top:684px;width:730px;height:92px" data-at="6">
+    <svg class="ic" width="64" height="64"><use href="#i-vault"/></svg>
+    <svg class="ic dc" width="40" height="40"><use href="#i-doc"/></svg><svg class="ic dc" width="40" height="40"><use href="#i-doc"/></svg><svg class="ic dc" width="40" height="40"><use href="#i-doc"/></svg>
+    <div class="lbl" style="text-align:left;margin-left:8px"><p class="ko">전산센터 (금고)</p><p class="mn" lang="mn">Дата төв (сейф)</p></div>
+  </div>
+  <div class="abs items fit" style="--x:46;--y:21.5;--w:49;--h:50" data-items="6,7.2,8.4"></div>
+</section>
+
+<!-- S05 -->
+<section class="slide" data-n="5">
+  <div class="fade" style="position:absolute;left:106px;top:389px;width:200px;height:200px;border-radius:50%;background:var(--panel);border:2px solid var(--blue-400);display:flex;align-items:center;justify-content:center" data-at="0"><svg class="ic" width="120" height="120"><use href="#i-vault"/></svg></div>
+  <div class="abs lbl" style="--x:3;--y:56;--w:15.5;--h:7" data-at="0"><p class="ko">전산센터 (금고)</p><p class="mn" lang="mn">Дата төв (сейф)</p></div>
+  <svg class="ov">
+    <path class="draw" pathLength="1" data-at="2" d="M307 488C380 488 370 316 440 316" stroke="#4A98EA" stroke-width="4"/>
+    <path class="draw" pathLength="1" data-at="4" d="M307 488C360 488 390 499 440 499" stroke="#4A98EA" stroke-width="4"/>
+    <path class="draw" pathLength="1" data-at="6" d="M307 488C380 488 370 683 440 683" stroke="#4A98EA" stroke-width="4"/>
+  </svg>
+  <div class="imgc round fade" style="left:442px;top:246px;width:140px;height:140px" data-at="2.4"><svg class="ic" width="70" height="70"><use href="#i-pin"/></svg><img src="assets/images/s06_field.jpg" alt="" style="transform:scale(1.08)" onerror="imgFail(this,1)"></div>
+  <div class="imgc round fade" style="left:442px;top:429px;width:140px;height:140px" data-at="4.4"><svg class="ic" width="70" height="70"><use href="#i-home"/></svg><img src="assets/images/s06_home.jpg" alt="" style="transform:scale(1.08)" onerror="imgFail(this,1)"></div>
+  <div class="imgc round fade" style="left:442px;top:613px;width:140px;height:140px" data-at="6.4"><svg class="ic" width="70" height="70"><use href="#i-warn"/></svg><img src="assets/images/s06_emergency.jpg" alt="" onerror="imgFail(this,1)"></div>
+  <div class="abs items" style="--x:33;--y:21.5;--w:62;--h:15.5"><div class="it nodot" data-item="1" data-at="2.4"></div></div>
+  <div class="abs items" style="--x:33;--y:38.5;--w:62;--h:15.5"><div class="it nodot" data-item="2" data-at="4.4"></div></div>
+  <div class="abs items" style="--x:33;--y:55.5;--w:62;--h:15.5"><div class="it nodot" data-item="3" data-at="6.4"></div></div>
+  <div class="gb pop" style="left:540px;top:340px" data-at="9"><svg width="30" height="30" class="ic" style="stroke:#031A4D;fill:none"><use href="#i-win"/></svg></div>
+  <div class="gb pop" style="left:540px;top:523px" data-at="9"><svg width="30" height="30" class="ic" style="stroke:#031A4D;fill:none"><use href="#i-win"/></svg></div>
+  <div class="gb pop" style="left:540px;top:707px" data-at="9"><svg width="30" height="30" class="ic" style="stroke:#031A4D;fill:none"><use href="#i-win"/></svg></div>
+</section>
+
+<!-- S06 -->
+<section class="slide" data-n="6">
+  <div class="imgc fade" style="left:96px;top:248px;width:403px;height:302px" data-at="0">
+    <svg class="ic" width="200" height="200"><use href="#i-vault"/></svg>
+    <img src="assets/images/s07_ai_vault.jpg" alt="" onerror="imgFail(this)">
+  </div>
+  <svg class="ic fade" style="position:absolute;left:114px;top:484px" width="48" height="48" data-at="0"><use href="#i-doc"/></svg>
+  <svg class="ov"><path class="draw red" pathLength="1" data-at=".8" d="M168 500C330 470 480 400 628 364" marker-end="url(#ahr)" style="transition-duration:.8s"/></svg>
+  <div class="ai num fade" data-at="0">AI</div>
+  <div class="fade" style="position:absolute;left:484px;top:351px;width:31px;height:97px;border:4px solid var(--blue-400);border-radius:12px;background:rgba(3,26,77,.85)" data-at="4"></div>
+  <div style="position:absolute;left:96px;top:583px;width:730px;height:119px;display:flex;align-items:center;gap:20px">
+    <span class="old fade" data-at="7"><span class="num" style="font-size:72px;color:var(--mn)">4~6</span> <span style="font-size:26px">시간 / <span lang="mn">цаг</span></span></span>
+    <svg class="fade" data-at="7.8" width="90" height="30"><path d="M4 15H78" stroke="#4A98EA" stroke-width="4" fill="none" marker-end="url(#ah)"/></svg>
+    <span class="num big zero" style="font-size:120px;display:inline-block" data-at="7.8">0</span>
+  </div>
+  <div class="desc" style="position:absolute;left:96px;top:707px;width:730px" data-at="7.8"><p>AI 작업 환경을 준비하는 시간</p><p class="mn" lang="mn">Хиймэл оюуны ажлын орчин бэлтгэх хугацаа</p></div>
+  <div class="abs items fit" style="--x:46;--y:21.5;--w:49;--h:50" data-items="4,5.2,7.8"></div>
+</section>
+
+<!-- S07 -->
+<section class="slide" data-n="7">
+  <div class="fade" style="position:absolute;left:96px;top:232px;width:500px;color:var(--blue-200)" data-at="0"><p style="font-size:28px;line-height:36px;font-weight:700">AI에게도 '안전한 책상'이 필요합니다</p><p lang="mn" style="font-size:24px;line-height:30px">Хиймэл оюунд ч «аюулгүй ширээ» хэрэгтэй</p></div>
+  <div class="num big" style="position:absolute;left:96px;top:330px;font-size:190px;line-height:180px;white-space:nowrap"><span class="fade" data-at="1.5" data-count-to="40" data-count-dur="2">0</span><span class="fade" data-at="1.5">%</span></div>
+  <div class="desc" style="position:absolute;left:96px;top:528px;width:500px" data-at="1.5"><p>2026년 말까지 AI 에이전트가 들어갈 기업용 프로그램 비율 (전망)</p><p class="mn" lang="mn" style="font-size:22px;line-height:28px">2026 оны эцэс гэхэд хиймэл оюуны агент суулгагдах байгууллагын програмын хувь (таамаглал)</p></div>
+  <div class="card n8c" style="left:640px" data-at="4"><p class="ko">사람 직원의 가상 PC — 검토 · 승인 · 결재</p><p class="mn" lang="mn">Ажилтны виртуал компьютер — Хянах · Зөвшөөрөх · Батлах</p></div>
+  <div class="card n8c" style="left:1240px" data-at="6"><p class="ko">AI 에이전트의 가상 PC — 반복 입력 · 자료 취합 · 문서 초안</p><p class="mn" lang="mn">Хиймэл оюуны агентын виртуал компьютер — Давтагдах оруулалт · Мэдээлэл нэгтгэх · Баримтын төсөл</p></div>
+  <div class="n8f" data-at="8"><p class="ko">VDI — 같은 보안 규칙 · 같은 기록</p><p class="mn" lang="mn">VDI — Ижил аюулгүй байдлын дүрэм · Ижил бүртгэл</p></div>
+  <div class="n8b">
+    <div class="it" data-at="10"><p class="ko">안전: AI 에이전트도 전산센터(금고) 안에서만 일하므로 자료가 밖으로 나가지 않음</p><p class="mn" lang="mn">Аюулгүй байдал: хиймэл оюуны агент ч зөвхөн дата төв (сейф) дотор ажилладаг тул мэдээлэл гадагш гарахгүй</p></div>
+    <div class="it" data-at="12"><p class="ko">기록: AI가 한 일도 사람이 한 일과 똑같이 모두 기록</p><p class="mn" lang="mn">Бүртгэл: хиймэл оюуны хийсэн ажил ч хүний хийсэн ажилтай адил бүгд бүртгэгдэнэ</p></div>
+    <div class="it" data-at="14"><p class="ko">역할: 초안은 AI가, 결정과 결재는 사람이</p><p class="mn" lang="mn">Үүрэг: төслийг хиймэл оюун бэлтгэж, шийдвэр ба баталгааг хүн гаргана</p></div>
+  </div>
+</section>
+
+<!-- S08 -->
+<section class="slide" data-n="8">
+  <div class="fade" style="position:absolute;left:96px;top:248px;width:230px;height:216px;border:3px solid var(--line);border-radius:22px;padding:34px 41px" data-at="0"><div class="gq" style="width:100%;height:100%"><i></i><i></i><i></i><i></i></div></div>
+  <svg class="ov">
+    <path class="draw" pathLength="1" data-at="2" d="M326 340C430 340 440 272 546 272" stroke="#4A98EA" stroke-width="3" style="transition-duration:.6s"/>
+    <path class="draw" pathLength="1" data-at="2.2" d="M326 350C430 350 440 292 546 292" stroke="#4A98EA" stroke-width="3" style="transition-duration:.6s"/>
+    <path class="draw" pathLength="1" data-at="2.4" d="M326 362C430 362 440 382 546 382" stroke="#4A98EA" stroke-width="3" style="transition-duration:.6s"/>
+    <path class="draw" pathLength="1" data-at="2.6" d="M326 372C430 372 440 402 546 402" stroke="#4A98EA" stroke-width="3" style="transition-duration:.6s"/>
+  </svg>
+  <div style="position:absolute;left:548px;top:232px;width:268px;height:204px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:6px 20px">
+    <svg class="ic fade" style="width:100%;height:100%" viewBox="0 0 64 64" data-at="2.4"><use href="#i-laptop"/><g class="cube"><use href="#i-cube" x="23" y="18" width="18" height="18" style="fill:none"/></g></svg>
+    <svg class="ic fade" style="width:100%;height:100%" viewBox="0 0 64 64" data-at="2.6"><use href="#i-laptop"/><g class="cube"><use href="#i-cube" x="23" y="18" width="18" height="18" style="fill:none"/></g></svg>
+    <svg class="ic fade" style="width:100%;height:100%" viewBox="0 0 64 64" data-at="2.8"><use href="#i-laptop"/><g class="cube"><use href="#i-cube" x="23" y="18" width="18" height="18" style="fill:none"/></g></svg>
+    <svg class="ic fade" style="width:100%;height:100%" viewBox="0 0 64 64" data-at="3"><use href="#i-laptop"/><g class="cube"><use href="#i-cube" x="23" y="18" width="18" height="18" style="fill:none"/></g></svg>
+  </div>
+  <div class="num fade" style="position:absolute;left:96px;top:492px;font-size:44px;line-height:60px;color:var(--mn)" data-at="0">10~15%</div>
+  <div class="num big fade" style="position:absolute;left:400px;top:468px;width:426px;text-align:right;font-size:96px;line-height:90px;white-space:nowrap" data-at="4.6">80~90%</div>
+  <div class="barw fade" style="position:absolute;left:96px;top:562px;width:730px;height:49px" data-at="0"><i class="f2"></i><i class="f1"></i><b style="left:10%"></b><b style="left:15%"></b></div>
+  <div class="desc" style="position:absolute;left:96px;top:626px;width:730px" data-at="4"><p>GPU 활용률 (대학 도입 전후 비교)</p><p class="mn" lang="mn">GPU-ийн ашиглалт (их сургуульд нэвтрүүлэхээс өмнө ба хойно)</p></div>
+  <div class="abs items fit" style="--x:46;--y:21.5;--w:49;--h:50" data-items="4,6,7.2"></div>
+</section>
+
+<!-- S09 -->
+<section class="slide" data-n="9">
+  <div class="num big" style="position:absolute;left:96px;top:236px;font-size:180px;line-height:190px;white-space:nowrap"><span class="fade" data-at="2" data-count-to="20000" data-count-dur="2.6" data-suffix="+">0</span></div>
+  <div class="desc" style="position:absolute;left:96px;top:436px;width:730px" data-at="4.7"><p>대한민국 법원의 틸론 VDI 사용자 (2만 명 이상)</p><p class="mn" lang="mn">БНСУ-ын шүүхүүд дэх Тилон VDI хэрэглэгч</p></div>
+  <div class="fade" style="position:absolute;left:96px;top:566px;width:130px;height:130px;border-radius:50%;background:var(--panel);border:2px solid var(--blue-400);display:flex;align-items:center;justify-content:center" data-at="5"><svg class="ic" width="78" height="78"><use href="#i-vault"/></svg></div>
+  <svg class="ov">
+    <path class="draw" pathLength="1" data-at="5" d="M227 631C310 631 300 558 384 558" stroke="#4A98EA" stroke-width="4"/>
+    <path class="draw" pathLength="1" data-at="6" d="M227 631H384" stroke="#4A98EA" stroke-width="4"/>
+    <path class="draw" pathLength="1" data-at="7" d="M227 631C310 631 300 704 384 704" stroke="#4A98EA" stroke-width="4"/>
+  </svg>
+  <div class="pill" style="left:384px;top:523px;width:442px;height:70px" data-at="5.4"><p class="ko">대법원</p><p class="mn" lang="mn">Улсын Дээд Шүүх</p></div>
+  <div class="pill" style="left:384px;top:596px;width:442px;height:70px" data-at="6.4"><p class="ko">서울중앙지방법원</p><p class="mn" lang="mn">Сөүлийн төв дүүргийн шүүх</p></div>
+  <div class="pill" style="left:384px;top:669px;width:442px;height:70px" data-at="7.4"><p class="ko">지방 법원</p><p class="mn" lang="mn">орон нутгийн шүүхүүд</p></div>
+  <div class="abs items fit" style="--x:46;--y:21.5;--w:49;--h:50" data-items="8,9.2,10.4"></div>
+</section>
+
+<!-- S10 -->
+<section class="slide" data-n="10">
+  <div class="fade n11l" data-at="1"><p class="hk">중앙 → 전국 우체국</p><p class="hm" lang="mn">Төв → улс даяарх шуудангийн салбарууд</p></div>
+  <div class="n11n">
+    <div class="fade" data-at="1.5"><div class="num big" style="font-size:96px;line-height:96px"><span data-count-to="43000" data-count-dur="1.6" data-at="1.5" class="fade">0</span></div><div class="desc" style="font-size:26px;line-height:32px;color:#fff"><p>우정사업본부 임직원</p><p class="mn" lang="mn" style="font-size:22px;line-height:28px;color:var(--mn)">Солонгосын Шуудангийн ажилтан</p></div></div>
+    <div class="fade" data-at="2.2"><div class="num big" style="font-size:96px;line-height:96px"><span data-count-to="11000" data-count-dur="1.6" data-at="2.2" class="fade">0</span></div><div class="desc" style="font-size:26px;line-height:32px;color:#fff"><p>동시접속</p><p class="mn" lang="mn" style="font-size:22px;line-height:28px;color:var(--mn)">Нэгэн зэрэг холболт</p></div></div>
+  </div>
+  <div class="fade n11s" data-at="2.8"><p>2018년 업무용 망 · 2019년 인터넷용 망 구축</p><p lang="mn">2018 онд ажлын сүлжээ · 2019 онд интернэт сүлжээнд нэвтрүүлсэн</p></div>
+  <div class="n11w">
+    <div data-at="3"><p class="wk">관리 <span lang="mn">Удирдлага</span></p><p class="ko">프로그램 설치와 점검을 중앙에서 한 번에 처리</p><p class="mn" lang="mn">програм суулгах, шалгах ажлыг төвөөс нэг дор гүйцэтгэнэ</p></div>
+    <div data-at="5"><p class="wk">운영 <span lang="mn">Ашиглалт</span></p><p class="ko">전국 우체국의 PC를 중앙 전산센터 한 곳에서 운영</p><p class="mn" lang="mn">улс даяарх шуудангийн компьютерийг төвийн дата төвөөс ажиллуулна</p></div>
+    <div data-at="7"><p class="wk">배포 <span lang="mn">Түгээлт</span></p><p class="ko">새 PC를 전국 우체국에 한 번에 배포</p><p class="mn" lang="mn">шинэ компьютерийг улс даяарх салбаруудад нэг дор түгээнэ</p></div>
+  </div>
+</section>
+
+<!-- S11 -->
+<section class="slide" data-n="11">
+  <div class="w3" style="position:absolute;left:96px;top:232px;width:1728px">
+    <div data-at="2"><p class="ko">누구나</p><p class="mn" lang="mn">Хэн ч</p></div>
+    <div data-at="3"><p class="ko">언제나</p><p class="mn" lang="mn">Хэзээ ч</p></div>
+    <div data-at="4"><p class="ko">어디서나</p><p class="mn" lang="mn">Хаанаас ч</p></div>
+  </div>
+  <div class="card n12c" style="left:96px" data-at="6"><p class="ko">① 같은 환경: 누구나 · 언제나 · 어디서나(3A), 실습실에 이어 집에서도 실습</p><p class="mn" lang="mn">① Ижил орчин: хэн ч · хэзээ ч · хаанаас ч (3A), дадлагын өрөөнд эхэлсэн ажлаа гэртээ үргэлжлүүлнэ</p></div>
+  <div class="card n12c" style="left:679px" data-at="8"><p class="ko">② 낡은 노트북으로도 고성능 실습: 성능은 학생의 장비가 아니라 대학의 전산센터가 냄</p><p class="mn" lang="mn">② Хуучин зөөврийн компьютерээр ч өндөр хүчин чадлын дадлага: хүчин чадлыг оюутны төхөөрөмж биш, их сургуулийн дата төв гаргана</p></div>
+  <div class="card n12c" style="left:1262px" data-at="10"><p class="ko">③ 비싼 소프트웨어: 학과마다 따로 관리하지 않고 중앙에서 함께 관리</p><p class="mn" lang="mn">③ Өндөр үнэтэй програм: тэнхим бүр тусдаа биш, төвөөс хамтад нь удирдана</p></div>
+  <div class="n12e fade" data-at="12">
+    <div><div class="num big" style="font-size:72px;line-height:76px"><span data-count-to="5381" data-count-dur="1.6" data-at="12" class="fade">0</span></div><div class="tx"><p>제주대학교 가상 PC 대수</p><p class="mn" lang="mn">Жэжү Үндэсний Их Сургуулийн виртуал компьютер</p></div></div>
+    <div><div class="num big" style="font-size:72px;line-height:76px;white-space:nowrap">4 → <span data-count-to="34" data-count-dur="1.6" data-at="12" class="fade">0</span></div><div class="tx"><p>서강대학교 AI·SW 융합 교육과정 수 (8.5배)</p><p class="mn" lang="mn">Соган Их Сургуулийн хиймэл оюун, програм хангамжийн хосолсон сургалтын тоо (8.5 дахин)</p></div></div>
+  </div>
+</section>
+
+<!-- S12 -->
+<section class="slide" data-n="12">
+  <div class="fade c" style="position:absolute;left:96px;top:226px;width:1728px;font-size:96px;font-weight:700;line-height:112px;font-family:var(--font-mn);color:var(--gold)" lang="en" data-at="1.5">Tilon × KT Cloud</div>
+  <div class="fade c" style="position:absolute;left:96px;top:344px;width:1728px" data-at="2"><p style="font-size:30px;line-height:38px;font-weight:700">공공기관용 DaaS 협력</p><p lang="mn" style="font-size:24px;line-height:30px;color:var(--mn)">Төрийн байгууллагад зориулсан DaaS-ийн хамтын ажиллагаа</p></div>
+  <div class="card n13c" style="left:96px" data-at="3"><p class="ko">2020년: KT가 미국 제품 대신 틸론 VDI를 선택</p><p class="mn" lang="mn">2020 он: KT компани АНУ-ын бүтээгдэхүүний оронд Тилон VDI-г сонгосон</p></div>
+  <div class="card n13c" style="left:689px" data-at="5"><p class="ko">2023년 2월: 틸론 기술 기반 DaaS로 CSAP 인증을 함께 취득</p><p class="mn" lang="mn">2023 оны 2 дугаар сар: Тилоны технологид суурилсан DaaS-аар CSAP баталгаажуулалтыг хамтран авсан</p></div>
+  <div class="card n13c" style="left:1282px" data-at="7"><p class="ko">우정사업본부 사업에 틸론 제품을 함께 공급</p><p class="mn" lang="mn">Солонгосын Шуудангийн төсөлд Тилоны бүтээгдэхүүнийг хамтран нийлүүлсэн</p></div>
+  <svg class="ov">
+    <path class="draw" pathLength="1" data-at="5" d="M642 536H681" stroke="#4A98EA" stroke-width="4" marker-end="url(#ah)" style="transition-duration:.4s"/>
+    <path class="draw" pathLength="1" data-at="7" d="M1235 536H1274" stroke="#4A98EA" stroke-width="4" marker-end="url(#ah)" style="transition-duration:.4s"/>
+  </svg>
+  <div class="n13g fade" data-at="8.5"><p>DaaS(Desktop as a Service): VDI를 직접 구축하지 않고 클라우드로 빌려 쓰는 서비스</p><p lang="mn">DaaS: VDI-г өөрөө байгуулалгүй, үүлэн үйлчилгээгээр түрээслэн ашиглах үйлчилгээ</p></div>
+</section>
+
+<!-- S13 -->
+<section class="slide" data-n="13">
+  <div style="position:absolute;left:96px;top:330px;width:380px;white-space:nowrap"><span class="num big fade" style="font-size:220px;line-height:240px" data-at="2" data-count-to="25" data-count-dur="1.6">0</span><span class="fade" style="font-size:36px;font-weight:700;margin-left:4px" data-at="2">년 / <span lang="mn">жил</span></span></div>
+  <div class="desc" style="position:absolute;left:96px;top:590px;width:380px" data-at="2"><p>VDI를 만들어 온 기간</p><p class="mn" lang="mn">VDI бүтээсэн хугацаа (25 жил)</p></div>
+  <div class="row first" style="top:232px;height:164px">
+    <div class="nc">
+      <div class="nl fade" data-at="4"><span class="num" style="font-size:52px;line-height:58px"><span data-count-to="850" data-count-dur="1.2" data-suffix="+" data-at="4" class="fade">0</span></span><span><small>고객사</small><small class="mn" lang="mn">Хэрэглэгч байгууллага</small></span></div>
+      <div class="nl fade" data-at="4.6"><span class="num" style="font-size:52px;line-height:58px"><span data-count-to="550000" data-count-dur="1.4" data-suffix="+" data-at="4.6" class="fade">0</span></span><span><small>사용자</small><small class="mn" lang="mn">Хэрэглэгч</small></span></div>
+      <p class="fade" style="font-size:20px;color:var(--muted);line-height:28px" data-at="4">틸론 발표 기준 · <span lang="mn">Тилоны мэдээлэл</span></p>
+    </div>
+    <div class="tc"><div class="it nodot sm" data-item="1" data-at="4"></div></div>
+  </div>
+  <div class="row" style="top:396px;height:206px">
+    <div class="nc fade" data-at="5.6">
+      <div class="num" style="font-size:64px;line-height:64px"><span data-count-to="83.2" data-count-dec="1" data-count-dur="1.6" data-at="5.6" class="fade">0</span>%</div>
+      <p style="font-size:22px;line-height:24px;color:var(--muted);margin-top:2px">공공 조달 VDI 점유율 (2021~2026년 평균, 틸론 발표)</p>
+      <p lang="mn" style="font-size:22px;line-height:24px;color:var(--muted)">Төрийн худалдан авалтын VDI зах зээлд эзлэх хувь (2021–2026 оны дундаж, Тилоны мэдээлэл)</p>
+    </div>
+    <div class="tc"><div class="it nodot sm" data-item="2" data-at="5.6"></div></div>
+  </div>
+  <div class="row" style="top:602px;height:164px">
+    <div class="nc fade" data-at="8"><span class="cert" data-at="8">CC</span><span class="cert" data-at="8.6">GS 1등급</span><span class="cert" data-at="9.2">CSAP</span><span class="cert" data-at="9.8">국가정보원 보안기능확인서</span></div>
+    <div class="tc"><div class="it nodot sm" data-item="3" data-at="8"></div></div>
+  </div>
+</section>
+
+<!-- S14 -->
+<section class="slide" data-n="14">
+  <div class="main12">
+    <div class="imgc fade" style="left:96px;top:238px;width:422px;height:238px" data-at="0">
+      <svg class="ic" width="150" height="150"><use href="#i-shake"/></svg>
+      <img src="assets/images/s12_partnership.jpg" alt="" onerror="imgFail(this)">
+    </div>
+    <div class="fade" style="position:absolute;left:84px;top:222px" data-at="0"><span class="chip num" style="font-size:24px;background:var(--blue-400);color:var(--navy-900);padding:2px 18px;line-height:36px;text-shadow:none">2026년 4월</span></div>
+    <div class="abs items fit one12" style="--x:30;--y:22.037;--w:65;--h:22.037" data-items="0"></div>
+    <div class="fade" style="position:absolute;left:96px;top:618px;width:180px" data-at="5"><span class="chip" style="font-size:24px;border:2px solid var(--blue-400);padding:6px 16px;line-height:34px;white-space:nowrap">제안 ·&nbsp;<span lang="mn">Санал</span></span></div>
+    <div class="step card" style="left:288px" data-at="5"><span class="no num">1</span><div><p class="ko">현황 진단</p><p class="mn" lang="mn">одоогийн байдлын үнэлгээ</p></div></div>
+    <div class="step card" style="left:806px" data-at="6.2"><span class="no num">2</span><div><p class="ko">시범 운영</p><p class="mn" lang="mn">туршилтын ашиглалт</p></div></div>
+    <div class="step card" style="left:1325px" data-at="7.4"><span class="no num">3</span><div><p class="ko">단계적 확대</p><p class="mn" lang="mn">үе шаттай өргөжүүлэлт</p></div></div>
+    <svg class="ov">
+      <path class="draw" pathLength="1" data-at="6.2" d="M755 645H798" stroke="#4A98EA" stroke-width="4" marker-end="url(#ah)" style="transition-duration:.4s"/>
+      <path class="draw" pathLength="1" data-at="7.4" d="M1273 645H1317" stroke="#4A98EA" stroke-width="4" marker-end="url(#ah)" style="transition-duration:.4s"/>
+    </svg>
+  </div>
+  <div class="ty">
+    <p style="font-size:38px;font-weight:700;color:var(--gold);line-height:54px">감사합니다</p>
+    <p lang="mn" style="font-size:34px;font-weight:700;line-height:54px">Баярлалаа</p>
+    <p lang="en" style="font-size:30px;color:var(--blue-200);line-height:54px">Thank you</p>
+  </div>
+</section>
+
+<div id="pg" class="num"></div>
+<div id="hint">O 목차</div>
+<div id="bar"><i></i></div>
+<div id="notes"></div>
+<div id="toc"></div>
+<div id="gloss"></div>
+</div>
+
+<script>
+var NOTES=["안녕하십니까. 귀한 시간을 내어 주셔서 감사합니다. 오늘은 대한민국의 법원과 정부가 일하는 방식을 어떻게 바꾸었는지, 그리고 그 방식이 몽골 사법부에 어떤 도움이 될 수 있는지를 10여 분 동안 말씀드리겠습니다. (약 30초)", "VDI는 어려운 기술 용어이지만 뜻은 간단합니다. 컴퓨터 본체와 자료는 금고처럼 지키는 전산센터에 두고, 직원은 화면만 받아서 일하는 방식입니다. 직원 손에 있는 노트북에는 화면만 보일 뿐 자료는 들어 있지 않습니다. 오늘 발표에서 \"금고\"라고 말씀드리면 이 전산센터를 뜻합니다. (약 1분 30초)", "이 방식은 대한민국 정부가 직접 택한 방식입니다. 한국 공무원은 보안 규정 때문에 업무용 PC와 인터넷용 PC, 두 대를 써 왔습니다. 정부는 이 두 대를 VDI가 들어간 노트북 한 대, '온북'으로 바꾸기로 했고, 2027년까지 업무용 PC의 90%를 바꾸는 계획을 2023년에 발표했습니다. 행정안전부와 교육부가 먼저 쓰기 시작했습니다. (약 1분)", "재판 기록이 담긴 노트북을 잃어버리면 어떻게 될까요. VDI에서는 노트북을 잃어버려도 그 안에는 자료가 없습니다. 기록은 금고 안에 그대로 있습니다. 복사와 화면 캡처, USB 저장은 규칙으로 막고, 누가 언제 무엇을 열었는지는 중앙에 기록으로 남습니다. (약 1분)", "자료가 금고에 있으니 직원은 어디에 있든 금고에 접속만 하면 됩니다. 출장지에서 일을 바로 처리하고, 집에서도 사무실과 같은 화면으로 일합니다. 뉴질랜드에서는 지진으로 공무원이 출근하지 못했을 때 이 방식으로 행정 업무를 이어 갔습니다. (약 1분)", "AX는 일하는 방식에 인공지능을 들이는 것을 말합니다. 재판 기록을 인터넷의 AI에 올릴 수는 없습니다. 그래서 AI를 금고 안에 둡니다. 기록은 밖으로 나가지 않고, AI를 쓰는 통로는 하나로 통제되며, 사용 기록이 남습니다. 대한민국 정부의 새 보안 기준에도 업무에서 생성형 AI를 쓰는 모델이 들어 있습니다. (약 1분)", "앞 장은 사람이 AI를 쓰는 지금의 이야기였습니다. 다음 단계는 AI가 시킨 일을 스스로 처리하는 AI 에이전트입니다. 올해 말에는 기업용 프로그램 10개 중 4개에 AI 에이전트가 들어간다는 전망이 있습니다. AI 에이전트에게도 금고 안의 안전한 책상을 주면, 자료는 밖으로 나가지 않고 AI가 한 일은 모두 기록됩니다. 초안은 AI가 만들어도 판단과 결재는 반드시 사람이 합니다. (약 45초)", "GPU는 AI와 3D 그래픽 계산을 맡는 비싼 부품입니다. 한 사람이 한 장씩 쓰면 대부분의 시간은 쉬고 있습니다. 금고 안의 GPU를 여러 사람이 나눠 쓰면 활용률이 10~15%에서 80~90%로 올라갑니다. 직원은 일반 노트북으로 3D 작업이나 AI 학습 같은 무거운 일을 할 수 있습니다. (약 1분)", "가장 먼저 보여 드리고 싶은 사례는 대한민국 대법원입니다. 대법원과 전국 각급 법원에서 2만 명 이상이 틸론의 VDI로 일하고 있습니다. 대법원은 쓰던 외국 제품을 틸론으로 바꾸었고, 법원 업무에 맞춘 기능은 틸론이 직접 만들어 드렸습니다. 대한민국 법무부도 틸론 제품을 쓰고 있습니다. 재판 기록을 다루는 기관이 선택했다는 점을 기억해 주시면 좋겠습니다. (약 1분 30초)", "둘째 사례는 대한민국 우체국을 운영하는 우정사업본부입니다. 우체국은 전국 곳곳에 흩어져 있습니다. 그 PC는 화면에서 보시는 것처럼 중앙 한 곳에서 관리하고, 운영하고, 배포합니다. 틸론은 2018년과 2019년에 이 환경을 구축했고, 규모는 임직원 4만 3,000명, 동시접속 1만 1,000명입니다. (약 45초)", "셋째 사례는 대학입니다. 대학에 도입하면 좋은 점은 세 가지입니다. 학생은 누구나, 언제나, 어디서나 같은 환경으로 실습합니다. 낡은 노트북으로도 무거운 실습을 합니다. 비싼 소프트웨어는 중앙에서 함께 관리합니다. 제주대학교는 가상 PC 5,381대를 도입했고, 서강대학교의 AI 교육과정은 4개에서 34개로 늘었습니다. 법원 직원도 같은 방식으로 일할 수 있습니다. (약 50초)", "넷째 사례는 대한민국 통신사 KT의 계열사인 KT클라우드입니다. KT는 2020년에 미국 제품 대신 틸론의 기술을 선택했습니다. 두 회사는 공공기관이 빌려 쓰는 서비스를 함께 만들었고, 2023년 2월 한국의 클라우드 보안 인증을 받았습니다. 앞에서 보신 우정사업본부 사업에도 두 회사가 함께 제품을 공급했습니다. (약 45초)", "이 사례들을 만든 회사가 틸론입니다. 틸론은 25년 동안 VDI를 만들어 온 대한민국 기업입니다. 틸론 발표 기준으로 고객사는 850곳, 사용자는 55만 명을 넘었고, 최근 6년간 한국 공공 조달 VDI 부문에서 평균 83.2%를 차지했습니다. 한국 국가기관의 보안 인증을 받았기 때문에 공공기관이 믿고 쓸 수 있습니다. (약 1분)", "올해 4월에는 몽골 검찰총장실 대표단께서 한국의 VDI 운영 현장을 직접 보고 가셨습니다. 몽골 사법부도 작은 시범 도입부터 시작하실 수 있으며, 틸론이 그 길을 함께하겠습니다. 감사합니다. 바야를라. (약 30초~1분)"];
+var GLOSS=[[], [["VDI(Virtual Desktop Infrastructure, 데스크톱 가상화): 컴퓨터 본체를 전산센터에 두고 화면만 받아 쓰는 방식", "VDI (виртуал ширээний компьютер): компьютерийг дата төвд байрлуулж, зөвхөн дэлгэцийг нь хүлээн авч ашиглах арга"], ["전산센터: 컴퓨터 본체를 모아 두고 24시간 지키는 건물", "Дата төв: компьютеруудыг нэг дор байрлуулж, 24 цагаар хамгаалдаг байр"]], [["DaaS(Desktop as a Service): VDI를 직접 구축하지 않고 이용료를 내고 빌려 쓰는 서비스", "DaaS: VDI-г өөрөө байгуулалгүй, төлбөр төлж түрээслэн ашиглах үйлчилгээ"], ["온북: VDI/DaaS가 들어간 공무원 업무용 노트북", "Онбүк: VDI/DaaS суурилуулсан төрийн албан хаагчийн ажлын зөөврийн компьютер"]], [["2차 인증: 비밀번호에 더해 한 번 더 본인을 확인하는 절차", "Хоёр шатлалт баталгаажуулалт: нууц үгээс гадна дахин нэг удаа хэн болохыг шалгах журам"]], [["스마트워크: 사무실 밖에서도 사무실과 같은 방식으로 일하는 것", "Ухаалаг ажил: албан өрөөнөөс гадуур ч ижил нөхцөлөөр ажиллах"]], [["AX(AI Transformation, AI 전환): 일하는 방식에 인공지능을 들이는 것", "AX (хиймэл оюунд шилжих): ажлын арга барилд хиймэл оюуныг нэвтрүүлэх"]], [["AI 에이전트(AI Agent): 사람이 시킨 일을 스스로 여러 단계에 걸쳐 처리하는 AI", "Хиймэл оюуны агент (AI Agent): хүний даалгасан ажлыг өөрөө олон үе шаттайгаар гүйцэтгэдэг хиймэл оюун"]], [["GPU(Graphics Processing Unit): AI와 3D 그래픽 계산을 맡는 고가의 부품", "GPU (график процессор): хиймэл оюун, 3D графикийн тооцооллыг гүйцэтгэдэг өндөр үнэтэй эд анги"], ["워크스테이션(Workstation): 설계·영상·AI 작업에 쓰는 고성능 컴퓨터", "Ажлын станц (Workstation): зураг төсөл, дүрс бичлэг, хиймэл оюуны ажилд зориулсан өндөр хүчин чадалтай компьютер"]], [["영구 라이선스: 해마다 사용료를 내지 않고 한 번 사서 계속 쓰는 계약", "Байнгын лиценз: жил бүр төлбөр төлөлгүй, нэг удаа худалдан авч үргэлжлүүлэн ашиглах гэрээ"]], [["우정사업본부(Korea Post): 대한민국의 우편·우체국 금융을 맡는 정부 기관", "Солонгосын Шуудан (Korea Post): БНСУ-ын шуудан, шуудангийн санхүүг хариуцдаг төрийн байгууллага"], ["동시접속: 같은 시각에 함께 접속해 쓰는 사람 수", "Нэгэн зэрэг холболт: нэг цагт хамт холбогдон ашиглаж буй хүний тоо"], ["배포: 사용할 준비를 마친 PC 환경을 직원에게 나눠 주는 일", "Түгээлт: ашиглахад бэлэн болгосон компьютерийн орчныг ажилтнуудад хүргэх ажил"]], [["가상 PC: 전산센터 안에 만들어 두고 화면으로 받아 쓰는 PC", "Виртуал компьютер: дата төв дотор үүсгэж, дэлгэцээр нь хүлээн авч ашигладаг компьютер"], ["3A(Anyone, Anytime, Anywhere): 누구나, 언제나, 어디서나 같은 환경을 쓴다는 뜻", "3A (Anyone, Anytime, Anywhere): хэн ч, хэзээ ч, хаанаас ч ижил орчныг ашиглана гэсэн утга"], ["AI·SW 융합 교육과정: 인공지능·소프트웨어를 다른 전공과 함께 배우는 과정", "Хиймэл оюун, програм хангамжийн хосолсон сургалт: хиймэл оюун, програм хангамжийг өөр мэргэжилтэй хамт судлах хөтөлбөр"]], [["DaaS(Desktop as a Service): VDI를 직접 구축하지 않고 클라우드로 빌려 쓰는 서비스", "DaaS: VDI-г өөрөө байгуулалгүй, үүлэн үйлчилгээгээр түрээслэн ашиглах үйлчилгээ"], ["CSAP: 민간 기업이 공공기관에 클라우드 서비스를 공급하려면 받아야 하는 한국의 보안 인증", "CSAP: хувийн компани төрийн байгууллагад үүлэн үйлчилгээ нийлүүлэхийн тулд заавал авах БНСУ-ын аюулгүй байдлын баталгаажуулалт"], ["KT클라우드(KT Cloud): 대한민국 통신사 KT의 클라우드 계열사", "KT Cloud: БНСУ-ын харилцаа холбооны KT компанийн үүлэн үйлчилгээний охин компани"]], [["공공 조달: 정부와 공공기관이 물품·서비스를 사는 절차", "Төрийн худалдан авалт: төр, төрийн байгууллага бараа, үйлчилгээ худалдан авах журам"], ["인증 4종: 한국 국가기관과 공인기관이 제품의 보안과 품질을 시험해 확인한 증서", "4 баталгаажуулалт: БНСУ-ын төрийн болон эрх бүхий байгууллага бүтээгдэхүүний аюулгүй байдал, чанарыг шалгаж баталсан гэрчилгээ"]], []];
+var S=[
+{bg:'bg01',sc:'n',ko:'일하는 방식의 대전환',mn:'Ажиллах арга барилын их шилжилт',en:'The Great Shift in How We Work'},
+{bg:'bg03',sc:'n',ko:'VDI란 무엇인가',mn:'VDI гэж юу вэ',en:'What is VDI (Virtual Desktop Infrastructure)',gov:10,
+ gk:'VDI는 컴퓨터 본체를 금고 같은 전산센터에 두고, 직원은 화면만 받아 쓰는 방식입니다.',gm:'VDI гэдэг нь компьютерийн үндсэн хэсгийг сейф шиг найдвартай дата төвд байрлуулж, ажилтан зөвхөн дэлгэцийн дүрсийг хүлээн авч ажиллах арга юм.',
+ src:'출처: 틸론 제공 자료(R-01)',
+ items:[['본체와 자료 → 전산센터(금고)에 보관','Компьютер ба мэдээлэл → дата төвд (сейфэд) хадгалагдана'],['직원 → 화면만 전송받아 사용','Ажилтан → зөвхөн дэлгэцийн дүрсийг хүлээн авч ажиллана'],['노트북·태블릿 어느 기기로든, 어디서나 접속','Зөөврийн компьютер, таблет зэрэг аль ч төхөөрөмжөөр, хаанаас ч холбогдоно']]},
+{bg:'bg04',sc:'d',ko:'대한민국 정부의 선택',mn:'БНСУ-ын Засгийн газрын сонголт',en:"The Korean Government's Choice — VDI / DaaS",gov:9,
+ gk:'대한민국 정부는 이 방식을 이미 쓰고 있고, 공무원 업무용 PC의 90%로 넓히는 계획을 세웠습니다.',gm:'БНСУ-ын Засгийн газар энэ аргыг аль хэдийн ашиглаж байгаа бөгөөд төрийн албан хаагчдын ажлын компьютерийн 90 хувьд нэвтрүүлэх төлөвлөгөө гаргасан.',
+ src:'출처: 지디넷코리아(W-02) · 틸론 제공 자료(R-01)',
+ items:[['목표: 2027년까지 업무용 PC의 90% 교체 (2023년 6월 보도 기준)','Зорилт: 2027 он гэхэд ажлын компьютерийн 90 хувийг солих (2023 оны 6 дугаар сарын мэдээгээр)'],["PC 2대 → 노트북 1대, 이름은 '온북(On-book)'",'2 компьютер → 1 зөөврийн компьютер, нэр нь «Онбүк (On-book)»'],['행정안전부·교육부·디지털플랫폼정부위원회에 구축','Дотоод хэрэг, аюулгүй байдлын яам, Боловсролын яам, Дижитал платформ засгийн газрын хороонд нэвтрүүлсэн']]},
+{bg:'bg05',sc:'n',ko:'도입효과 1 — 보안 강화',mn:'Үр дүн 1 — Аюулгүй байдал бэхжинэ',en:'Benefit 1 — Stronger Security',gov:10,
+ gk:'자료가 PC에 남지 않으므로, 노트북을 잃어버려도 기록은 금고 안에 그대로 있습니다.',gm:'Мэдээлэл компьютерт үлддэггүй тул зөөврийн компьютерээ гээсэн ч баримт сейф дотроо хэвээр үлдэнэ.',
+ src:'출처: 틸론 제공 자료(R-01) · 지디넷코리아(W-01, W-02) · 전자신문(W-04, W-05)',
+ items:[['자료 저장 위치: PC가 아닌 전산센터','Мэдээлэл хадгалах газар: компьютер биш, дата төв'],['복사·화면 캡처·USB 저장을 정책으로 차단','Хуулах, дэлгэцийн зураг авах, USB-д хадгалахыг бодлогоор хориглоно'],['2차 인증으로 접속, 사용 기록은 중앙에 보관','Хоёр шатлалт баталгаажуулалтаар нэвтэрч, хэрэглээний бүртгэл төвд хадгалагдана']]},
+{bg:'bg06',sc:'d',ko:'도입효과 2 — 스마트워크',mn:'Үр дүн 2 — Ухаалаг ажлын орчин',en:'Benefit 2 — Smart Work',gov:9,
+ gk:'금고에 접속하면 현장도, 집도 사무실과 같은 업무 공간이 됩니다.',gm:'Сейфтэй холбогдоход л томилолтын газар ч, гэр ч албан өрөөтэй адил ажлын байр болно.',
+ src:'출처: 틸론 제공 자료(R-01) · 지디넷코리아(W-02)',
+ items:[['현장행정: 출장지에서 바로 처리하고 결과 보고','Газар дээрх үйлчилгээ: томилолтын газраас шууд шийдвэрлэж, үр дүнг тайлагнана'],['재택근무: 집에서도 사무실과 같은 화면, 같은 보안','Гэрээсээ ажиллах: гэртээ ч албан өрөөтэй ижил дэлгэц, ижил хамгаалалт'],['재난 대응: 지진으로 출근하지 못한 뉴질랜드 공무원도 업무 지속','Гамшгийн үед: газар хөдлөлтийн улмаас ажилдаа очиж чадаагүй Шинэ Зеландын төрийн албан хаагчид ажлаа үргэлжлүүлсэн']]},
+{bg:'bg07',sc:'n',ko:'도입효과 3 — AX(AI 전환)',mn:'Үр дүн 3 — Хиймэл оюунд шилжих (AX)',en:'Benefit 3 — AX (AI Transformation)',gov:10,
+ gk:'AI를 금고 안에 두면, 기록을 밖으로 내보내지 않고 AI를 업무에 쓸 수 있습니다.',gm:'Хиймэл оюуныг сейф дотор байрлуулбал баримтыг гадагш гаргалгүйгээр ажилдаа ашиглах боломжтой.',
+ src:'출처: 틸론 제공 자료(R-01) · 지디넷코리아(W-03) · 전자신문(W-05)',
+ items:[['기관 내부 전용 AI: 자료가 외부로 나가지 않음','Байгууллагын дотоод хиймэл оюун: мэдээлэл гадагш гарахгүй'],['AI로 가는 통로를 한 곳에서 통제, 사용 기록 보관','Хиймэл оюунд хандах гарцыг нэг цэгээс хянаж, хэрэглээг бүртгэнэ'],['AI 작업 환경 준비: 4~6시간 → 접속 즉시','Хиймэл оюуны ажлын орчин бэлтгэх: 4–6 цаг → холбогдмогц шууд']]},
+{bg:'bg16',sc:'n',ko:'AI 에이전트 시대의 VDI',mn:'Хиймэл оюуны агентын эрин үеийн VDI',en:'VDI in the Age of AI Agents',gov:17,
+ gk:'VDI는 사람뿐 아니라 AI 에이전트에게도 안전한 일터를 주는 AI 시대의 업무 기반입니다.',gm:'VDI нь хүнд төдийгүй хиймэл оюуны агентад ч аюулгүй ажлын байр олгодог, хиймэл оюуны эрин үеийн ажлын суурь юм.',
+ src:'출처: 틸론 자료(W-15)',items:[]},
+{bg:'bg14',sc:'n',ko:'도입효과 4 — GPU 가상화',mn:'Үр дүн 4 — GPU виртуалчлал',en:'Benefit 4 — GPU Virtualization for Workstation-class Virtual PCs',gov:9,
+ gk:'고가의 GPU를 여러 사람이 나눠 쓰면, 일반 노트북이 워크스테이션급 PC가 됩니다.',gm:'Өндөр үнэтэй GPU-г олон хүн хуваан ашигласнаар энгийн зөөврийн компьютер өндөр хүчин чадалтай ажлын станц болно.',
+ src:'출처: 틸론 제공 자료(R-01) · 지디넷코리아(W-03)',
+ items:[['GPU 활용률: 10~15% → 80~90%','GPU-ийн ашиглалт: 10–15% → 80–90%'],['저사양 노트북으로 3D 모델링·AI 학습·의료영상 분석','Бага хүчин чадалтай зөөврийн компьютерээр 3D загварчлал, хиймэл оюуны сургалт, эмнэлгийн дүрс шинжилгээ хийнэ'],['화면 품질: 초당 64장(64FPS), 8K 초고화질','Дэлгэцийн чанар: секундэд 64 кадр (64FPS), 8K хэт өндөр нягтрал']]},
+{bg:'bg08',sc:'n',ko:'사례 1 — 대한민국 대법원',mn:'Жишээ 1 — БНСУ-ын Улсын Дээд Шүүх',en:'Case 1 — Supreme Court of Korea',gov:12,
+ gk:'대한민국 대법원과 각급 법원에서 2만 명 이상이 틸론 VDI를 씁니다.',gm:'БНСУ-ын Улсын Дээд Шүүх болон бүх шатны шүүхэд 20,000 гаруй хүн Тилон VDI ашигладаг.',
+ src:'출처: 틸론 제공 자료(R-01) · 지디넷코리아(W-01) · 디지털데일리(W-07)',
+ items:[['대법원·서울중앙지방법원·지방 법원의 VDI를 하나로 통합 운영','Улсын Дээд Шүүх, Сөүлийн төв дүүргийн шүүх, орон нутгийн шүүхүүдийн VDI-г нэгтгэн ажиллуулдаг'],['외국산 제품을 틸론으로 교체, 영구 라이선스로 비용 감소','Гадаадын бүтээгдэхүүнийг Тилоноор сольж, байнгын лицензээр зардлаа бууруулсан'],['대법원 전용 맞춤 기능을 제조사가 직접 제공','Дээд шүүхэд зориулсан тусгай функцийг үйлдвэрлэгч өөрөө хийж өгсөн']]},
+{bg:'bg15',sc:'l',ko:'사례 2 — 우정사업본부',mn:'Жишээ 2 — Солонгосын Шуудан',en:'Case 2 — Korea Post',gov:11,
+ gk:'전국에 흩어진 우체국의 PC를 중앙 한 곳에서 관리·운영·배포합니다.',gm:'Улс даяар тархсан шуудангийн салбаруудын компьютерийг төвийн нэг цэгээс удирдаж, ажиллуулж, түгээдэг.',
+ src:'출처: W-07, W-08, W-09, R-01',items:[]},
+{bg:'bg10',sc:'d',ko:'사례 3 — 대학: 누구나, 언제나, 어디서나 같은 실습 환경',mn:'Жишээ 3 — Их сургууль: хэн ч, хэзээ ч, хаанаас ч ижил дадлагын орчин',en:'Case 3 — Universities: Anyone, Anytime, Anywhere',gov:15,
+ gk:'대학에 VDI를 도입하면 학생 누구나 어디서나 같은 환경으로 실습하며, 법원 직원도 같은 방식으로 쓸 수 있습니다.',gm:'Их сургуульд VDI нэвтрүүлбэл оюутан бүр хаанаас ч ижил орчинд дадлага хийдэг бөгөөд шүүхийн ажилтнууд ч мөн адил ашиглах боломжтой.',
+ src:'출처: W-13, R-01',items:[]},
+{bg:'bg11',sc:'n',ko:'사례 4 — KT클라우드',mn:'Жишээ 4 — KT Cloud',en:'Case 4 — KT Cloud',gov:10,
+ gk:'틸론과 KT클라우드는 공공기관용 DaaS를 함께 만들어 한국의 클라우드 보안 인증을 받았습니다.',gm:'Тилон ба KT Cloud нь төрийн байгууллагад зориулсан DaaS-ийг хамтран бүтээж, БНСУ-ын үүлэн үйлчилгээний аюулгүй байдлын баталгаажуулалт авсан.',
+ src:'출처: W-07, W-08, R-01',items:[]},
+{bg:'bg12',sc:'d',ko:'틸론 소개',mn:'Тилон компанийн танилцуулга',en:'About Tilon',gov:11,nologo:1,
+ gk:'틸론은 25년간 VDI를 만들어 왔고, 한국의 국가 보안 인증을 받은 국산 기업입니다.',gm:'Тилон нь 25 жилийн турш VDI бүтээж ирсэн, БНСУ-ын төрийн аюулгүй байдлын баталгаажуулалт авсан Солонгосын компани юм.',
+ src:'출처: 지디넷코리아(W-01, W-03, W-06) · 전자신문(W-04, W-05) · 디지털데일리(W-07)',
+ items:[['고객사 850곳 이상, 사용자 55만 명 이상 (틸론 발표, 2026년 11월)','850 гаруй байгууллага, 550,000 гаруй хэрэглэгч (Тилоны мэдээлэл, 2026 оны 11 дүгээр сар)'],['공공 조달 VDI 점유율 평균 83.2%, 6년 연속 1위 (2021~2026년, 틸론 발표)','Төрийн худалдан авалтын VDI зах зээлд дунджаар 83.2%, 6 жил дараалан 1-р байр (2021–2026 он, Тилоны мэдээлэл)'],['국가·공인 인증 4종: CC, GS 1등급, CSAP, 국가정보원 보안기능확인서','Төрийн болон албан ёсны 4 баталгаажуулалт: CC, GS 1-р зэрэг, CSAP, БНСУ-ын Үндэсний тагнуулын албаны аюулгүй байдлын баталгаа']]},
+{bg:'bg13',sc:'d',ko:'몽골 사법부와 함께',mn:'Монгол Улсын шүүх, хууль зүйн салбартай хамтдаа',en:"Together with Mongolia's Judiciary",gov:9,
+ gk:'몽골 사법부의 디지털 전환, 작은 시범 도입부터 틸론이 함께하겠습니다.',gm:'Монгол Улсын шүүхийн цахим шилжилтэд Тилон жижиг туршилтын төслөөс эхлэн хамтран ажиллахад бэлэн байна.',
+ src:'출처: 지디넷코리아(W-01) · iKon.mn(W-11)',
+ items:[['2026년 4월, 몽골 검찰총장실 대표단이 한국 VDI 운영 현장을 방문','2026 оны 4 дүгээр сард Монгол Улсын Ерөнхий прокурорын газрын төлөөлөгчид БНСУ-д VDI-ийн ашиглалттай газар дээр нь танилцсан']]}
+];
+function imgFail(im,grp){
+  if(/\.jpg$/.test(im.getAttribute('src'))){im.src=im.getAttribute('src').replace(/\.jpg$/,'.png');return}
+  if(grp){var s=im.closest('.slide');s.classList.add('noimg');s.dataset.base=(s.dataset.base||'slide')+' noimg'}
+  im.style.display='none';
+}
+(function(){
+var RM=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function $(q,r){return (r||document).querySelector(q)}
+function $$(q,r){return [].slice.call((r||document).querySelectorAll(q))}
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
+var stage=$('#stage'),slides=$$('.slide'),N=slides.length,idx=-1,timers=[],scrim=$('#scrim');
+function fitStage(){var s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform='translate(-50%,-50%) scale('+s+')'}
+addEventListener('resize',fitStage);document.addEventListener('fullscreenchange',fitStage);fitStage();
+
+/* 공통 영역과 본문 채우기 */
+function itemHTML(a){return '<p class="ko">'+esc(a[0])+'</p><p class="mn" lang="mn">'+esc(a[1])+'</p>'}
+slides.forEach(function(s,i){var d=S[i];
+  $$('[data-items]',s).forEach(function(c){var t=c.dataset.items.split(',');c.innerHTML=t.map(function(at,k){return '<div class="it" data-at="'+at+'">'+itemHTML(d.items[k])+'</div>'}).join('')});
+  $$('[data-item]',s).forEach(function(c){c.innerHTML=itemHTML(d.items[+c.dataset.item-1])});
+  if(i>0){var h='<div class="hd"><p class="en" lang="en">'+esc(d.en)+'</p><h2 class="ko">'+esc(d.ko)+'</h2><p class="mn" lang="mn">'+esc(d.mn)+'</p></div>';
+    h+='<div class="gov" data-at="'+d.gov+'"><p class="ko">'+esc(d.gk)+'</p><p class="mn" lang="mn">'+esc(d.gm)+'</p></div>';
+    s.insertAdjacentHTML('beforeend',h)}
+  s.dataset.base=s.className;
+});
+$$('[data-type]').forEach(function(el){var t=el.textContent;el.innerHTML=t.split('').map(function(c,i){return '<span class="ch" style="transition-delay:'+(RM?0:i*60)+'ms">'+(c===' '?' ':esc(c))+'</span>'}).join('')});
+
+/* 넘침 자동 조정 */
+window.FITLOG=[];
+function fitAll(){
+function over(el){var k=el.children;if(!k.length)return false;var a=k[0],b=k[k.length-1];
+  var st=getComputedStyle(el),pad=parseFloat(st.paddingTop)+parseFloat(st.paddingBottom);
+  return (b.offsetTop+b.offsetHeight-a.offsetTop)>(el.clientHeight-pad+1)}
+$$('.fit').forEach(function(el){['f1','f2','f3'].some(function(c){if(!over(el))return true;el.classList.add(c);FITLOG.push(el.closest('.slide').dataset.n+':'+c);return false})});
+$$('.gov').forEach(function(el){var k=el.children;if(k[0].offsetHeight+k[1].offsetHeight+6>174){el.classList.add('s1');FITLOG.push(el.closest('.slide').dataset.n+':gov-s1')}});
+}
+
+/* 배경 영상 */
+var L=[$('#bg0'),$('#bg1')],cur=0,curName='',pre=[];
+L.forEach(function(l){l.vs=$$('video',l);l.tk=0;
+  l.vs.forEach(function(v,k){
+    v.addEventListener('timeupdate',function(){
+      if(l.once||l.swap||l.act!==k||!v.duration||v.paused)return;
+      if(v.duration-v.currentTime<1.0){l.swap=true;var o=l.vs[1-k];
+        try{o.currentTime=0}catch(e){}
+        var p=o.play();if(p&&p.catch)p.catch(function(){});
+        o.classList.add('top','show');v.classList.remove('top');
+        var tk=l.tk;setTimeout(function(){if(tk!==l.tk)return;v.classList.remove('show');v.pause();try{v.currentTime=0}catch(e){};l.act=1-k;l.swap=false},900)}
+    });
+    v.addEventListener('error',function(){if(v.getAttribute('src'))l.classList.add('kb')});
+  });
+});
+function playV(l){var v=l.vs[l.act],tk=l.tk;
+  var p;try{p=v.play()}catch(e){l.classList.add('kb');return}
+  var ok=function(){if(tk===l.tk)v.classList.add('show')};
+  if(p&&p.then)p.then(ok).catch(function(){if(tk===l.tk)l.classList.add('kb')});else ok();
+}
+function stopL(l){l.tk++;l.vs.forEach(function(v){v.pause();v.classList.remove('show','top');v.removeAttribute('src');try{v.load()}catch(e){}})}
+function setBg(name,opt){opt=opt||{};if(name===curName&&!opt.force)return;
+  var old=L[cur];cur=1-cur;var l=L[cur];curName=name;
+  clearTimeout(l.tm);stopL(l);l.classList.remove('kb');
+  $('.poster',l).style.backgroundImage='url(assets/posters/'+name+'.jpg)';
+  l.once=!!opt.once;l.swap=false;l.act=0;
+  l.vs.forEach(function(v,k){v.loop=!opt.once;if(k===0||!opt.once){v.src='assets/videos/'+name+'.mp4';v.load()}});
+  if(!opt.hold)playV(l);
+  l.style.zIndex=2;old.style.zIndex=1;l.classList.add('show');
+  clearTimeout(old.tm);old.tm=setTimeout(function(){old.classList.remove('show');stopL(old)},RM?0:1000);
+}
+function bgRestart(){var l=L[cur],v=l.vs[l.act];try{v.currentTime=0}catch(e){};playV(l)}
+function preload(names){pre.forEach(function(v){v.removeAttribute('src');try{v.load()}catch(e){}});pre=names.map(function(n){var v=document.createElement('video');v.muted=true;v.preload='auto';v.src='assets/videos/'+n+'.mp4';return v})}
+function setScrim(k){scrim.dataset.s=k}
+
+/* 장별 단계 */
+var STEPS={2:[[2.2,'mv']],3:[[2,'merge']],6:[[2,'in'],[7.8,'strike']],8:[[2,'split'],[4,'fill'],[6,'spin']],14:[[12,'thanks']]};
+
+function fmt(v,dec){return v.toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec})}
+function runCount(el){var to=+el.dataset.countTo,dur=(+el.dataset.countDur||1.6)*1000,dec=+el.dataset.countDec||0,suf=el.dataset.suffix||'';
+  if(RM){el.textContent=fmt(to,dec)+suf;return}
+  var t0=performance.now();el._run=t0;
+  (function tick(now){if(el._run!==t0)return;var p=Math.min(1,Math.max(0,(now-t0)/dur)),e=1-Math.pow(1-p,3);
+    el.textContent=fmt(dec?to*e:Math.round(to*e),dec)+(p>=1?suf:'');if(p<1)requestAnimationFrame(tick)})(t0);
+}
+function reset(s){s.className=s.dataset.base;$$('.on',s).forEach(function(e){e.classList.remove('on')});$$('[data-count-to]',s).forEach(function(e){e._run=0;e.textContent='0'})}
+function later(fn,sec){if(RM){fn();return}timers.push(setTimeout(fn,500+sec*1000))}
+function show(n,force){n=Math.max(0,Math.min(N-1,n));if(n===idx&&!force)return;
+  timers.forEach(clearTimeout);timers=[];
+  if(idx>=0&&idx!==n){slides[idx].classList.remove('active');reset(slides[idx])}
+  idx=n;var s=slides[n],d=S[n];reset(s);s.classList.add('active');
+  setBg(d.bg);preload(n+1<N?[S[n+1].bg]:[]);
+  setScrim(d.sc);
+  $('#pg').textContent=n===0?'':(n<9?'0':'')+(n+1)+' / '+N;
+  $('#hint').style.display=n===0?'none':'';
+  $('#bar i').style.width=((n+1)/N*100)+'%';
+  try{history.replaceState(null,'','#'+(n+1))}catch(e){}
+  $$('[data-at]',s).forEach(function(el){later(function(){el.classList.add('on');
+    if(el.dataset.countTo&&!el.dataset.countAt)runCount(el)},+el.dataset.at)});
+  $$('[data-count-at]',s).forEach(function(el){later(function(){runCount(el)},+el.dataset.countAt)});
+  (STEPS[n+1]||[]).forEach(function(st){later(function(){if(typeof st[1]==='function')st[1](s);else s.classList.add(st[1])},st[0])});
+  if(gloss.classList.contains('open'))closeGloss();
+  renderNotes();
+}
+function next(){show(idx+1)}function prev(){show(idx-1)}
+
+/* 목차 */
+var toc=$('#toc'),tsel=0;
+toc.innerHTML=S.map(function(d,i){return '<div class="tc1" data-i="'+i+'"><div class="th" style="background-image:url(assets/posters/'+d.bg+'.jpg)"><b class="num">'+(i<9?'0':'')+(i+1)+'</b></div><div class="tx"><p class="ko">'+esc(d.ko)+'</p><p class="mn" lang="mn">'+esc(d.mn)+'</p></div></div>'}).join('');
+var cards=$$('.tc1',toc);
+function tocSel(i){tsel=(i+N)%N;cards.forEach(function(c,k){c.classList.toggle('sel',k===tsel);c.classList.toggle('cur',k===idx)})}
+function openToc(){tocSel(idx);toc.classList.add('open')}
+function closeToc(){toc.classList.remove('open')}
+function tocOpen(){return toc.classList.contains('open')}
+toc.addEventListener('click',function(e){e.stopPropagation();var c=e.target.closest('.tc1');if(c){closeToc();show(+c.dataset.i,true)}});
+
+/* 용어 풀이, 발표자 노트 */
+var gloss=$('#gloss'),notes=$('#notes');
+function openGloss(){var g=(typeof GLOSS!=='undefined'&&GLOSS[idx])||[];if(!g.length)return;
+  gloss.innerHTML=g.map(function(a){return '<p class="ko">'+esc(a[0])+'</p><p class="mn" lang="mn">'+esc(a[1])+'</p>'}).join('');gloss.classList.add('open')}
+function closeGloss(){gloss.classList.remove('open')}
+function renderNotes(){notes.textContent=(typeof NOTES!=='undefined'&&NOTES[idx])||''}
+gloss.addEventListener('click',function(e){e.stopPropagation()});
+notes.addEventListener('click',function(e){e.stopPropagation()});
+
+/* 조작 */
+document.addEventListener('click',function(){if(tocOpen()||gloss.classList.contains('open'))return;next()});
+document.addEventListener('keydown',function(e){var c=e.code,k=e.key;
+  if(e.ctrlKey||e.altKey||e.metaKey)return;
+  if(c==='KeyO'){e.preventDefault();tocOpen()?closeToc():openToc();return}
+  if(c==='Escape'||k==='Escape'){closeToc();closeGloss();notes.classList.remove('open');return}
+  if(tocOpen()){e.preventDefault();
+    if(c==='ArrowRight')tocSel(tsel+1);else if(c==='ArrowLeft')tocSel(tsel-1);
+    else if(c==='ArrowDown')tocSel(Math.min(N-1,tsel+5));else if(c==='ArrowUp')tocSel(Math.max(0,tsel-5));
+    else if(c==='Enter'||c==='NumpadEnter'){closeToc();show(tsel,true)}
+    return}
+  if(c==='KeyG'){gloss.classList.contains('open')?closeGloss():openGloss();return}
+  if(c==='KeyN'){notes.classList.toggle('open');return}
+  if(c==='KeyF'){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(function(){});return}
+  if(gloss.classList.contains('open')){if(c==='Space')e.preventDefault();return}
+  if(c==='ArrowRight'||c==='Space'||c==='PageDown'){e.preventDefault();next()}
+  else if(c==='ArrowLeft'||c==='PageUp'||c==='Backspace'){e.preventDefault();prev()}
+  else if(c==='Home'){e.preventDefault();show(0)}
+  else if(c==='End'){e.preventDefault();show(N-1)}
+});
+function fromHash(){var m=/^#(\d+)$/.exec(location.hash);return m?Math.max(1,Math.min(N,+m[1]))-1:0}
+addEventListener('hashchange',function(){var n=fromHash();if(n!==idx)show(n)});
+var ct;function wake(){document.body.classList.remove('nocur');clearTimeout(ct);ct=setTimeout(function(){document.body.classList.add('nocur')},2000)}
+document.addEventListener('mousemove',wake);wake();
+window.DECK={show:show,idx:function(){return idx}};
+var started=0;function start(){if(started)return;started=1;fitAll();show(fromHash(),true)}
+try{Promise.all([400,700].map(function(w){return document.fonts.load(w+' 40px Paperlogy','가')})).then(function(){return document.fonts.ready}).then(start,start)}catch(e){start()}
+setTimeout(start,2500);
+})();
+</script>
+</body>
+</html>
